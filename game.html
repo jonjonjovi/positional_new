@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cá bhfuil? · Irish picture practice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5eb;color:#163f38;font:16px/1.5 system-ui}main{max-width:1020px;margin:auto;padding:3vw}
+header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2{font: bold 36px Georgia;margin:0}h2{font-size:29px;margin:12px 0}
+small,label{font-weight:700;letter-spacing:1.6px;font-size:12px;text-transform:uppercase;color:#52756a}
+nav{margin:26px 0 16px}button,input{font:inherit;border:1px solid #c8d6ca;padding:9px 14px;border-radius:12px;background:white;color:inherit}button{font-weight:600;cursor:pointer}button:hover{border-color:#237863;background:#edf7ef}button.active,#submit{background:#146653;color:white;border-color:#146653}
+article{display:grid;grid-template-columns:1.08fr 1fr;background:white;border-radius:24px;overflow:hidden;box-shadow:0 10px 40px #24423410;border:1px solid #dedfd3}
+figure{margin:0;background:#cbe9ec;display:grid;align-content:center;position:relative;background:linear-gradient(#cbe9ec 50%,#a7c982 50%)}
+svg{display:block;width:100%}figcaption{position:absolute;top:18px;left:18px;background:#fffef0ed;border-radius:30px;font-weight:600;padding:6px 15px;font-size:14px}
+form{padding:clamp(20px,3vw,38px);min-width:0}input,#submit{width:100%;margin:12px 0;font-size:18px;padding:13px}#keys button{padding:5px 13px}#feedback{margin-top:12px}#feedback strong{font-size:19px}#clue{color:#785021}#track{height:6px;background:#e2e4d7;border-radius:9px;margin:0 0 20px}#bar{height:100%;background:#df8241;border-radius:9px}#gender{margin:20px 0}[hidden]{display:none!important}
+@media(max-width:740px){article{grid-template-columns:1fr}svg{max-height:34vh}figure{background:linear-gradient(#cbe9ec 73%,#a7c982 73%)}nav{gap:4px;margin:12px 0}button{padding:7px 10px;font-size:14px}figcaption{top:5px;left:5px;font-size:12px}h1{font-size:29px}}
+</style>
+<main>
+<header><div><small>Irish picture practice</small><h1 lang="ga">Cá bhfuil?</h1></div><b id="score"></b></header>
+<nav id="modes"><button>Sentence</button><button>Position</button><button>Noun form</button><button>Gender</button><button style="margin-left:auto" id="shuffle">↻ Shuffle</button></nav>
+<div id="track"><div id="bar"></div></div>
+<article><figure><svg id="art" role="img" viewBox="0 0 460 480"></svg><figcaption id="number"></figcaption></figure>
+<form><label for="answer" id="task"></label><h2 id="prompt" lang="ga"></h2>
+<div id="base"></div>
+<div id="typing"><input id="answer" lang="ga" autocomplete="off" spellcheck="false" placeholder="Type in Irish…" aria-labelledby="task prompt">
+<div class="row" id="keys"></div></div>
+<div id="gender" class="row"><button type="button">Masculine</button><button type="button">Feminine</button></div>
+<button id="submit">Check answer →</button>
+<div class="row"><button type="button" id="hint">Hint</button><button type="button" id="listen">▷ Audio clue</button><button type="button" id="show">Reveal</button></div>
+<div id="clue"></div><div id="feedback" aria-live="polite"></div></form></article>
+</main>
+<script>
+const {deck,sounds}=/*DATA*/;
+const $=id=>document.getElementById(id);
+function draw(scene){
+ const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+ const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+ const repeat=(count,f)=>Array.from({length:count},(_,i)=>f(i)).join('');
+ const ball=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="30" fill="#c4412d"/><circle cy="-3" r="27" fill="#f35d39"/><path d="M-25 -14Q0 0 25 -14M-23 15Q0 4 23 15" fill="none" stroke="#ffcb64" stroke-width="6"/>${dot(-10,-19,5,'#fff5cf')}</g>`;
+ const mark=(x,y)=>dot(x,y,17,'white')+dot(x,y,13,'#e44a31');
+ let s=rect(0,0,460,480,'#cbe9ec')+dot(384,76,37,'#ffdb7b')+
+ '<path fill="#fffdf3" d="M35 105q-5-23 22-23q17-43 52-6q31-3 32 29Z"/><path fill="#76ac83" d="M0 290Q60 170 260 290Q405 190 460 228V380H0Z"/>'+
+ rect(0,330,460,150,'#a7c982')+'<ellipse cx="227" cy="391" rx="190" ry="25" fill="#8ab570"/>'+
+ repeat(16,i=>dot((i*93+21)%460,420+(i*17)%47,4,i%2?'#fff9dc':'#ffe076'));
+ if(scene.startsWith('door')||scene.startsWith('window')||scene==='scratch'){
+ s+=rect(43,146,374,235,'#fff0cb')+rect(43,355,374,26,'#e9bd89')+'<path fill="#a94e37" d="M20 155L62 99H398L440 155Z"/>'+rect(20,148,420,13,'#763c32',5);
+ if(scene.startsWith('window')){
+ s+=rect(128,184,204,143,'#235b57',6)+rect(139,195,182,121,'#88c7ce')+'<path d="M143 267L217 197M247 311L316 242" stroke="white" opacity=".5" stroke-width="14"/>'+rect(225,190,10,130,'#235b57')+rect(134,250,190,10,'#235b57')+rect(114,325,232,13,'#bc693e',5);
+ }else{
+ s+=rect(148,179,164,203,'#164e49',7)+rect(158,189,144,191,'#268274',3)+repeat(4,i=>rect(169+i%2*65,202+Math.floor(i/2)*94,56,72,'#19695f',5))+dot(285,286,10,'#ffce60')+rect(130,377,200,12,'#ba9375',3)
+ }
+ s+=repeat(2,i=>{let x=88+i*284;return dot(x,319,25,'#52874f')+dot(x-11,310,15,'#77a953')+rect(x-19,337,38,43,'#c4613e',7)+rect(x-24,334,48,10,'#eb8957',4)})
+ if(scene==='scratch')s+='<path d="M179 310L228 269L219 289L268 235L235 278L245 270Z" fill="#ffcc75" stroke="#fff1bc" stroke-width="3"/>';
+ else s+=scene.endsWith('Above')?ball(230,60):scene.endsWith('Front')?ball(230,385):mark(230,scene==='windowMiddle'?255:283)
+ }else if(scene.startsWith('wall')){
+ if(scene==='wallBehind')s+=ball(230,219)
+ s+=rect(48,218,364,162,'#ffe9c9')+repeat(4,j=>repeat(5,i=>rect(50+i*72,221+j*39,68,35,['#ce8054','#dd9563','#be704e'][(i+j)%3],4)))+rect(39,205,382,16,'#975639',5)
+ if(scene==='wallLean')s+='<g transform="translate(255 176) rotate(23)" fill="#543c31">'+rect(0,0,10,246,'#543c31')+rect(70,0,10,246,'#543c31')+repeat(6,i=>rect(0,20+i*38,80,9,'#694837'))+'</g>'
+ else if(scene!=='wallBehind')s+=ball(230,scene==='wallTop'?175:scene==='wallFoot'?352:391)
+ }else if(scene==='road'){
+ s+='<path fill="#5c7174" d="M202 284H258L430 480H30Z"/><path stroke="#ffce55" stroke-width="13" d="M112 386H348"/>'
+ }else if(scene.startsWith('table')){
+ s+=repeat(2,i=>rect(84+i*265,244,27,156,'#8a4c32',4))+'<path fill="#f5bc70" d="M95 170H365L415 260H45Z"/>'+rect(45,259,370,23,'#ae623d',5)
+ s+=scene==='tableMiddle'?mark(230,215):scene==='tableEdge'?ball(381,220):ball(230,scene==='tableUnder'?365:scene==='tableAbove'?95:186)
+ }else throw Error('Unknown scene '+scene);
+ $('art').innerHTML=s
+}
+
+let mode=0,index=0,points=0,done=false,miss=false,q,full,answers;
+const input=$('answer'),audio=new Audio(),buttons=[...$('modes').children].slice(0,4);
+const clean=s=>s.normalize('NFC').trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+function score(){
+ $('score').textContent=points+' / '+deck.length+' correct first try';
+ $('bar').style.width=100*(index+Number(done))/deck.length+'%'
+}
+function render(){
+ audio.pause();done=miss=false;q=deck[index];score();draw(q.scene);
+ buttons.forEach((b,i)=>b.classList.toggle('active',mode===i));
+ let tail=q.phrase+' '+q.ending;
+ full=q.start+' '+tail+'.';
+ answers=[[full,tail,...(q.also||[]).flatMap(a=>[a,q.start+' '+a])],[q.phrase,...(q.also||[]).filter(a=>a.endsWith(' '+q.ending)).map(a=>a.slice(0,-q.ending.length-1))],[q.ending],[q.gender]][mode];
+ $('number').textContent='Picture '+(index+1)+' of '+deck.length;
+ $('task').textContent=['Complete the sentence','Fill in the position','Supply the noun with any article needed','Choose the noun’s gender'][mode];
+ $('prompt').textContent=[q.start+' …',q.start+' ___ '+q.ending+'.',q.start+' '+q.phrase+' ___ .',q.noun][mode];
+ $('base').textContent=mode===3?'':'Base noun · '+q.noun;
+ input.placeholder=mode===0?'Type the rest or the full sentence…':'Type the missing words…';
+ $('art').setAttribute('aria-label',q.start+' — '+q.english);
+ input.value='';input.disabled=false;
+ $('typing').hidden=mode===3;$('gender').hidden=mode!==3;
+ $('submit').hidden=mode===3;$('submit').textContent='Check answer →';
+ $('listen').hidden=!sounds[q.audio];$('hint').hidden=$('show').hidden=false;
+ $('feedback').textContent=$('clue').textContent='';
+ if(mode!==3)input.focus({preventScroll:true})
+}
+function check(value,reveal=false){
+ if(done)return;
+ if(!reveal&&!answers.some(a=>clean(a)===clean(value))){
+ miss=true;
+ $('feedback').textContent=mode===3?'Try the other gender.':'Try again. Check the article, initial change and fadas, or reveal the model answer.';
+ input.focus();return
+ }
+ done=true;if(!miss&&!reveal)points++;score();
+ $('feedback').replaceChildren();
+ const title=document.createElement('strong');title.textContent=(reveal?'': 'Maith thú! ')+full;
+ const note=document.createElement('p');note.textContent=q.noun+' · '+q.gender+' → '+q.ending+'. '+q.why;
+ $('feedback').append(title,note);
+ $('gender').hidden=$('hint').hidden=$('show').hidden=$('keys').hidden=true;
+ input.disabled=true;$('submit').hidden=false;
+ $('submit').textContent=index===deck.length-1?'Play again ↻':'Next picture →';$('submit').focus({preventScroll:true})
+}
+function start(m=mode){mode=m;index=points=0;$('keys').hidden=false;render()}
+buttons.forEach((b,i)=>b.onclick=()=>{if(mode!==i)start(i)});
+$('shuffle').onclick=()=>{
+ for(let i=deck.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ start()
+};
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ if(done){$('keys').hidden=false;if(++index===deck.length)start();else render()}
+ else if(input.value.trim())check(input.value)
+};
+for(const b of $('gender').children)b.onclick=()=>check(b.textContent);
+$('show').onclick=()=>check('',true);
+$('hint').onclick=()=>{$('clue').textContent=q.english+(mode===2?' · '+q.gender:'')};
+$('listen').onclick=async()=>{
+ audio.src=sounds[q.audio];
+ try{await audio.play()}catch{$('clue').textContent='Could not play this clip.'}
+};
+for(const v of 'áéíóú'){
+ const b=document.createElement('button');b.type='button';b.textContent=v;
+ b.onclick=()=>{input.setRangeText(v,input.selectionStart,input.selectionEnd,'end');input.focus()};
+ $('keys').append(b)
+}
+start()
+</script></html>

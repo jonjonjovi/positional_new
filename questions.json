@@ -1,0 +1,209 @@
+[
+  {
+    "scene": "scratch",
+    "start": "Tá scríob",
+    "phrase": "ar aghaidh",
+    "noun": "doras",
+    "gender": "masculine",
+    "ending": "an dorais",
+    "english": "on the face of the door",
+    "why": "The genitive singular uses an. Doras becomes dorais and d stays unchanged after an."
+  },
+  {
+    "scene": "windowFront",
+    "start": "Tá an liathróid",
+    "phrase": "os comhair",
+    "noun": "fuinneog",
+    "gender": "feminine",
+    "ending": "na fuinneoige",
+    "english": "in front of the window",
+    "why": "The genitive singular uses na here. The ending changes from -og to -oige.",
+    "audio": "os_comhair"
+  },
+  {
+    "scene": "tableEdge",
+    "start": "Tá an liathróid",
+    "phrase": "ar imeall",
+    "noun": "bord",
+    "gender": "masculine",
+    "ending": "an bhoird",
+    "english": "on the edge of the table",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh."
+  },
+  {
+    "scene": "doorAbove",
+    "start": "Tá an liathróid",
+    "phrase": "os cionn",
+    "noun": "doras",
+    "gender": "masculine",
+    "ending": "an dorais",
+    "english": "above the door",
+    "why": "The genitive singular uses an. Doras becomes dorais and d stays unchanged after an.",
+    "audio": "os_cionn"
+  },
+  {
+    "scene": "tableUnder",
+    "start": "Tá an liathróid",
+    "phrase": "faoin",
+    "noun": "bord",
+    "gender": "masculine",
+    "ending": "mbord",
+    "english": "under the table",
+    "why": "The article is part of faoin or follows ar. In this pattern b is eclipsed to mb.",
+    "also": [
+      "faoin bhord"
+    ]
+  },
+  {
+    "scene": "wallLean",
+    "start": "Tá an dréimire",
+    "phrase": "in aghaidh",
+    "noun": "balla",
+    "gender": "masculine",
+    "ending": "an bhalla",
+    "english": "against the wall",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "in_aghaidh"
+  },
+  {
+    "scene": "windowMiddle",
+    "start": "Tá an marc",
+    "phrase": "i lár",
+    "noun": "fuinneog",
+    "gender": "feminine",
+    "ending": "na fuinneoige",
+    "english": "in the middle of the window",
+    "why": "The genitive singular uses na here. The ending changes from -og to -oige.",
+    "audio": "i_lar"
+  },
+  {
+    "scene": "wallBehind",
+    "start": "Tá an liathróid",
+    "phrase": "ar chúl",
+    "noun": "balla",
+    "gender": "masculine",
+    "ending": "an bhalla",
+    "english": "behind the wall",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "ar_chula",
+    "also": [
+      "ar chúla an bhalla",
+      "taobh thiar den bhalla"
+    ]
+  },
+  {
+    "scene": "tableOn",
+    "start": "Tá an liathróid",
+    "phrase": "ar an",
+    "noun": "bord",
+    "gender": "masculine",
+    "ending": "mbord",
+    "english": "on the table",
+    "why": "The article is part of faoin or follows ar. In this pattern b is eclipsed to mb.",
+    "also": [
+      "ar an bhord"
+    ]
+  },
+  {
+    "scene": "doorFront",
+    "start": "Tá an liathróid",
+    "phrase": "os comhair",
+    "noun": "doras",
+    "gender": "masculine",
+    "ending": "an dorais",
+    "english": "in front of the door",
+    "why": "The genitive singular uses an. Doras becomes dorais and d stays unchanged after an.",
+    "audio": "os_comhair"
+  },
+  {
+    "scene": "wallTop",
+    "start": "Tá an liathróid",
+    "phrase": "ar bharr",
+    "noun": "balla",
+    "gender": "masculine",
+    "ending": "an bhalla",
+    "english": "on top of the wall",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "barr"
+  },
+  {
+    "scene": "road",
+    "start": "Tá an líne",
+    "phrase": "trasna",
+    "noun": "bóthar",
+    "gender": "masculine",
+    "ending": "an bhóthair",
+    "english": "across the road",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "treasna",
+    "also": [
+      "treasna an bhóthair"
+    ]
+  },
+  {
+    "scene": "windowAbove",
+    "start": "Tá an liathróid",
+    "phrase": "os cionn",
+    "noun": "fuinneog",
+    "gender": "feminine",
+    "ending": "na fuinneoige",
+    "english": "above the window",
+    "why": "The genitive singular uses na here. The ending changes from -og to -oige.",
+    "audio": "os_cionn"
+  },
+  {
+    "scene": "wallFoot",
+    "start": "Tá an liathróid",
+    "phrase": "ag bun",
+    "noun": "balla",
+    "gender": "masculine",
+    "ending": "an bhalla",
+    "english": "at the foot of the wall",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "bun"
+  },
+  {
+    "scene": "doorMiddle",
+    "start": "Tá an marc",
+    "phrase": "i lár",
+    "noun": "doras",
+    "gender": "masculine",
+    "ending": "an dorais",
+    "english": "in the middle of the door",
+    "why": "The genitive singular uses an. Doras becomes dorais and d stays unchanged after an.",
+    "audio": "i_lar"
+  },
+  {
+    "scene": "tableAbove",
+    "start": "Tá an liathróid",
+    "phrase": "os cionn",
+    "noun": "bord",
+    "gender": "masculine",
+    "ending": "an bhoird",
+    "english": "above the table",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "os_cionn"
+  },
+  {
+    "scene": "wallFront",
+    "start": "Tá an liathróid",
+    "phrase": "os comhair",
+    "noun": "balla",
+    "gender": "masculine",
+    "ending": "an bhalla",
+    "english": "in front of the wall",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "os_comhair"
+  },
+  {
+    "scene": "tableMiddle",
+    "start": "Tá an marc",
+    "phrase": "i lár",
+    "noun": "bord",
+    "gender": "masculine",
+    "ending": "an bhoird",
+    "english": "in the middle of the table",
+    "why": "The genitive singular uses an here. The initial b is lenited to bh.",
+    "audio": "i_lar"
+  }
+]
