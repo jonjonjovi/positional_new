@@ -12,10 +12,25 @@ figure{margin:0;background:#cbe9ec;display:grid;align-content:center;position:re
 svg{display:block;width:100%}figcaption{position:absolute;top:18px;left:18px;background:#fffef0ed;border-radius:30px;font-weight:600;padding:6px 15px;font-size:14px}
 form{padding:clamp(20px,3vw,38px);min-width:0}input,#submit{width:100%;margin:12px 0;font-size:18px;padding:13px}#keys button{padding:5px 13px}#feedback{margin-top:12px}#feedback strong{font-size:19px}#clue{color:#785021}#track{height:6px;background:#e2e4d7;border-radius:9px;margin:0 0 20px}#bar{height:100%;background:#df8241;border-radius:9px}#gender{margin:20px 0}[hidden]{display:none!important}
 @media(max-width:740px){article{grid-template-columns:1fr}svg{max-height:34vh}figure{background:linear-gradient(#cbe9ec 73%,#a7c982 73%)}nav{gap:4px;margin:12px 0}button{padding:7px 10px;font-size:14px}figcaption{top:5px;left:5px;font-size:12px}h1{font-size:29px}}
+@media(max-width:740px){
+ nav{display:grid;grid-template-columns:repeat(2,1fr)}
+ #shuffle{grid-column:1/-1;width:100%}
+ header small{display:none}
+ #score{font-size:13px}
+ #topic{max-width:100%}
+ button,#keys button{min-height:44px;min-width:44px}
+ #keys{gap:5px}
+ figure{background:#e5efdf;padding-top:32px}
+ figcaption{line-height:1;padding:6px 12px}
+ form{padding:14px}
+ h2{font-size:24px}
+}
 </style>
 <main>
 <header><div><small>Irish picture practice</small><h1 lang="ga">Cá bhfuil?</h1></div><b id="score"></b></header>
 <nav id="modes"><button>Sentence</button><button>Position</button><button>Noun form</button><button>Gender</button><button style="margin-left:auto" id="shuffle">↻ Shuffle</button></nav>
+<div class="row" style="margin-bottom:14px"><label for="topic">Practice set</label>
+<select id="topic" style="font:inherit;padding:6px;border-radius:8px;color:inherit"><option value="">All pictures</option></select></div>
 <div id="track"><div id="bar"></div></div>
 <article><figure><svg id="art" role="img" viewBox="0 0 460 480"></svg><figcaption id="number"></figcaption></figure>
 <form><label for="answer" id="task"></label><h2 id="prompt" lang="ga"></h2>
@@ -28,8 +43,15 @@ form{padding:clamp(20px,3vw,38px);min-width:0}input,#submit{width:100%;margin:12
 <div id="clue"></div><div id="feedback" aria-live="polite"></div></form></article>
 </main>
 <script>
-const {deck,sounds}=/*DATA*/;
+const {deck:all,sounds}=/*DATA*/;
+let deck=all.slice();
 const $=id=>document.getElementById(id);
+const topicOf=card=>card.topic||'First pictures';
+for(const name of new Set(all.map(topicOf)))$('topic').add(new Option(name,name));
+$('topic').onchange=()=>{
+ deck=all.filter(card=>!$('topic').value||topicOf(card)===$('topic').value);
+ start();
+};
 function draw(scene){
  const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
@@ -60,7 +82,127 @@ function draw(scene){
  }else if(scene.startsWith('table')){
  s+=repeat(2,i=>rect(84+i*265,244,27,156,'#8a4c32',4))+'<path fill="#f5bc70" d="M95 170H365L415 260H45Z"/>'+rect(45,259,370,23,'#ae623d',5)
  s+=scene==='tableMiddle'?mark(230,215):scene==='tableEdge'?ball(381,220):ball(230,scene==='tableUnder'?365:scene==='tableAbove'?95:186)
- }else throw Error('Unknown scene '+scene);
+ }else{
+ const red='#bd392a',ink='#174f48',wood='#bb6b40',paper='#fff9e6';
+ const path=(d,fill='none',stroke='none',width=5)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const line=(x,y,a,b,c=ink,w=5)=>path(`M${x} ${y}L${a} ${b}`,'none',c,w);
+ const group=(x,y,body,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`;
+ const arrow=(x,y,a,b)=>`<g transform="translate(${x} ${y}) rotate(${Math.atan2(b-y,a-x)*180/Math.PI})">${dot(0,0,9,paper)+dot(0,0,6,red)+line(8,0,Math.hypot(a-x,b-y)-12,0,red,6)+group(Math.hypot(a-x,b-y),0,path('M0 0L-22 -13V13Z',red))}</g>`;
+ const label=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${ink}" font-size="21" font-weight="700">${t}</text>`;
+ const tree=(x,y)=>group(x,y,rect(-6,-45,12,48,wood)+path('M0 -108L-33 -46H-21L-42 -19H42L21 -46H33Z','#287858')+path('M0 -108L-33 -46H0Z','#509754'));
+ const house=(x,y,k=1)=>group(x,y,rect(-51,-76,102,76,paper)+path('M-65 -74L0 -125L65 -74Z',wood)+rect(-15,-50,30,50,ink)+rect(22,-55,19,25,'#68bbc1'),k);
+ const walker=(x,y,man=false)=>group(x,y,path('M-19 0L0 -39L20 0','none',ink,10)+dot(0,-82,19,'#ffb888')+path('M-18 -81Q-22 -111 13 -98L20 -89H-6L-16 -72Z','#623f32')+(man?'':dot(-21,-88,11,'#623f32'))+path('M-18 -64H12L22 -28H-22Z',man?ink:'#e45135')+path('M-4 -57L15 -44L28 -55','none','#ffb888',8));
+ const desk=rect(0,0,460,480,'#e5d7b6')+repeat(6,i=>rect(0,65+i*80,460,3,'#dbc9a6'));
+ const field=rect(0,0,460,480,'#aed391');
+ const page=desk+rect(85,86,310,356,'#c7af8c',7)+rect(75,76,310,356,paper,7)+repeat(7,i=>rect(110,165+i*28,215-i%3*20,5,'#dad9c8',2));
+ switch(scene){
+ case 'drawer':case 'box':
+   s=desk+rect(65,105,330,298,wood,10)+rect(80,120,300,256,'#f1bc7d',4)+rect(80,120,300,30,'#d58b54')+ball(230,scene==='drawer'?181:343)+rect(56,372,348,58,'#995332',8);
+   s+=scene==='drawer'?rect(165,388,130,19,'#ffdd8e',9):rect(192,372,76,58,'#dc9e60');
+   s+=label(230,462,'Front');
+   break;
+ case 'left':case 'right':
+   s+=rect(226,129,8,266,ink,4)+ball(scene==='left'?113:347,353);break;
+ case 'scatter':
+   s=field+[[58,137],[222,91],[383,119],[140,198],[314,220],[62,313],[248,289],[405,340],[157,402],[315,427],[197,345]].map(([x,y])=>group(x,y,ball(0,0),.68)).join('');break;
+ case 'woods':case 'bushes':case 'forest':{
+   const plant=scene==='bushes'?(x,y)=>dot(x-25,y-24,24,ink)+dot(x+23,y-25,24,ink)+dot(x,y-42,37,'#478945')+dot(x-12,y-56,11,'#8dc460'):tree;
+   s=field+repeat(8,i=>plant(59+i%4*112,180+Math.floor(i/4)*91));
+   s+=scene==='forest'?rect(0,276,460,65,'#efd59d')+walker(324,316)+arrow(30,326,422,326):ball(230,313);
+   s+=repeat(4,i=>plant(55+i*116,433));break;
+ }
+ case 'rim':s=desk+dot(230,251,158,paper)+dot(230,251,148,red)+dot(230,251,139,paper)+dot(230,251,108,'#e1e9d8');break;
+ case 'edges':s=page+rect(84,85,292,338,red)+rect(92,93,276,322,paper);break;
+ case 'base':s=desk+path('M88 165L170 99H380V310L304 380H88Z',wood)+rect(88,165,216,215,'#efb874')+path('M88 165L170 99H380L304 165Z','#d58e50')+mark(194,272);break;
+ case 'pageTop':s=page+path('M230 85L241 107L266 110L248 127L253 151L230 140L207 151L212 127L194 110L219 107Z',red);break;
+ case 'surface':case 'overEdge':case 'missing':
+   s+=rect(72,244,28,158,wood)+rect(282,244,28,158,wood)+path('M72 153H310L342 240H40Z','#f4bd71')+rect(40,240,302,26,wood);
+   if(scene==='surface')s+=path('M94 221L190 181L166 208L274 166L145 226L164 200Z','#914326');
+   if(scene==='overEdge')s+=ball(390,338)+path('M255 208Q395 170 390 285','none',red,6)+path('M378 279L390 301L402 279Z',red);
+   if(scene==='missing')s+=rect(160,218,58,48,'#cbe9ec')+rect(162,364,54,23,'#f4bd71')+rect(162,387,54,26,wood)+arrow(190,352,190,272);
+   break;
+ case 'sea':
+   s+=rect(0,241,460,239,'#338eac')+repeat(20,i=>rect(i*83%456,250+i*47%214,44,6,'#a5e0dc',3))+path('M122 91Q189 109 217 162Q258 96 346 103L235 176L256 184L211 194Z',paper,ink,3)+arrow(149,211,313,211);break;
+ case 'key':case 'pageEdge':case 'pageDown':case 'pageUp':case 'thirdMark':{
+   s=scene==='key'?desk+rect(22,147,416,202,ink,12)+repeat(40,i=>rect(34+i%10*40,158+Math.floor(i/10)*39,34,32,'#b3d5ca',4))+rect(120,316,220,22,'#b3d5ca',6):page;
+   if(scene==='pageDown')s+=arrow(230,76,230,141)+mark(230,155)+label(284,124,'2 cm');
+   else if(scene==='pageUp')s+=arrow(230,432,230,367)+mark(230,353)+label(284,402,'2 cm');
+   else{
+     const x=scene==='key'?438:385;
+     s+=rect(x-115,201,115,79,paper)+arrow(x,253,x-71,253)+mark(x-87,253)+label(x-43,231,'2 cm');
+     if(scene==='thirdMark')s+=dot(130,253,13,ink)+dot(209,253,13,ink)+repeat(3,i=>label([130,209,298][i],299,i+1));
+   }
+   break;
+ }
+ case 'boundaryMark':case 'spaceMark':case 'boundaryWalk':case 'spaceWalk':
+ case 'boundaryPart':case 'boundaryOther':case 'boundaryBetween':case 'gapBetween':{
+   const border=(x,y,a,b)=>line(x,y,a,b,paper,14)+line(x,y,a,b,ink,7);
+   const post=(x,y)=>dot(x,y,13,paper)+dot(x,y,9,ink);
+   const enclosed=scene==='spaceMark'||scene==='spaceWalk';
+   s=field+repeat(22,i=>line(12+i*137%430,86+i*71%366,16+i*137%430,79+i*71%366,'#8bbb73',3));
+   if(scene==='boundaryBetween'||scene==='gapBetween'){
+     // Keep the landmarks fixed so the boundary is the only change in the route.
+     s+=rect(183,0,94,480,'#e9d39f')+house(370,273,1.25);
+     s+=rect(15,159,146,114,paper)+repeat(4,r=>repeat(3,c=>rect(17+c*48,161+r*28,44,24,wood,3)))+rect(9,148,158,14,'#984d37',4);
+     if(scene==='boundaryBetween')s+=border(161,269,304,269)+post(161,269)+post(304,269);
+     s+=arrow(230,409,230,190)+walker(230,169);
+     break;
+   }
+   if(enclosed){
+     s+=rect(48,120,240,278,paper,9)+rect(52,124,232,270,ink,6)+rect(59,131,218,256,'#f1dfab');
+   }else{
+     s+=rect(0,0,230,480,'#f1dfab');
+     if(scene==='boundaryPart'){
+       s+=border(230,0,230,190)+border(230,320,230,480)+post(230,190)+post(230,320);
+       s+=arrow(105,255,207,255)+arrow(355,255,253,255);
+       break;
+     }
+     s+=border(230,0,230,480)+post(230,100)+post(230,414);
+   }
+   if(scene==='boundaryOther')s+=walker(99,310)+house(350,306,1.25);
+   else if(scene.endsWith('Mark'))s+=mark(enclosed?281:230,259);
+   else s+=arrow(102,285,371,285)+walker(371,264);
+   break;
+ }
+ case 'town':
+   s=field+rect(0,227,460,58,paper)+rect(130,0,66,480,paper)+repeat(4,i=>house(74+i%2*180,206+Math.floor(i/2)*221,.9))+walker(372,260)+arrow(163,268,419,268);break;
+ case 'gate':case 'house':case 'another':case 'man':
+   s+=rect(0,342,460,81,'#efd59d');
+   if(scene==='gate')s+=rect(95,197,17,142,ink)+rect(259,197,17,142,ink)+repeat(4,i=>rect(106,210+i*35,160,14,wood))+line(110,219,258,319,wood,12);
+   else if(scene==='man')s+=walker(204,339,true);
+   else s+=scene==='another'?house(70,327,.85)+house(218,327):house(186,329,1.4);
+   s+=walker(361,378)+arrow(35,400,415,400);break;
+ case 'hole':case 'tunnel':
+   s+=path('M153 146L315 95V341L153 394Z','#b96042')+path('M118 125L153 146V394L118 372Z','#92452f')+path('M118 125L279 75L315 95L153 146Z','#edac73');
+   s+=repeat(5,i=>line(156,180+45*i,312,130+45*i,'#edac73',4))+dot(232,246,57,'#633f32');
+   if(scene==='hole')s+=dot(225,246,47,'#cbe9ec')+ball(232,246)+arrow(52,246,181,246)+arrow(287,246,410,246);
+   else s+=rect(10,217,108,58,ink)+rect(216,217,200,58,ink)+rect(216,228,198,9,'#76bfbb')+dot(414,246,29,'#479292')+dot(414,246,21,'#192e33');
+   break;
+ case 'cross':case 'aCross':case 'lake':{
+   s=field+rect(0,238,460,56,paper);
+   if(scene==='lake')s+=dot(414,249,110,'#409ec1')+dot(395,348,63,'#409ec1')+repeat(4,i=>rect(348,190+i*41,64,5,'#c3efea',3));
+   else s+=rect(270,0,56,480,paper)+dot(298,266,16,paper)+dot(298,266,10,red);
+   s+=walker(164,253)+arrow(36,266,scene==='lake'?241:287,266)+tree(64,163)+tree(204,432);break;
+ }
+ case 'top':case 'bottom':case 'start':case 'end':case 'fourth':case 'second':{
+   const vertical=['top','bottom'].includes(scene),reverse=['bottom','end'].includes(scene);
+   const target={top:1,bottom:3,start:2,end:4,fourth:3,second:1}[scene];
+   s=desk+rect(22,70,416,390,paper,12);
+   s+=repeat(vertical?5:6,i=>{
+     const x=vertical?235:60+68*i,y=vertical?120+i*72:257;
+     return i===target?ball(x,y):dot(x,y,29,ink)+dot(x-9,y-12,7,'#75b2a1')
+   });
+   if(vertical)s+=arrow(164,reverse?410:118,164,reverse?339:189);
+   else{
+     s+=arrow(reverse?400:60,334,60+target*68,334);
+     if(scene==='fourth')s+=rect(22,70,9,390,wood);
+     if(scene==='start'||scene==='end')s+=line(52,130,52,209)+path('M53 131L113 152L53 170Z',ink)+repeat(12,i=>rect(379+i%4*12,131+Math.floor(i/4)*12,12,12,(i+Math.floor(i/4))%2?ink:'#dbdecc'))+line(379,131,379,209);
+   }
+   break;
+ }
+ default:throw Error('Unknown scene '+scene);
+ }
+ }
  $('art').innerHTML=s
 }
 
@@ -75,12 +217,18 @@ function render(){
  audio.pause();done=miss=false;q=deck[index];score();draw(q.scene);
  buttons.forEach((b,i)=>b.classList.toggle('active',mode===i));
  let tail=q.phrase+' '+q.ending;
- full=q.start+' '+tail+'.';
- answers=[[full,tail,...(q.also||[]).flatMap(a=>[a,q.start+' '+a])],[q.phrase,...(q.also||[]).filter(a=>a.endsWith(' '+q.ending)).map(a=>a.slice(0,-q.ending.length-1))],[q.ending],[q.gender]][mode];
+ const suffix=q.suffix?' '+q.suffix:'';
+ full=q.start+' '+tail+suffix+'.';
+ const completions=[tail,...(q.also||[])];
+ answers=[
+   completions.flatMap(a=>[a+suffix,q.start+' '+a+suffix]),
+   completions.filter(a=>a.endsWith(' '+q.ending)).map(a=>a.slice(0,-q.ending.length-1)),
+   [q.ending],[q.gender]
+ ][mode];
  $('number').textContent='Picture '+(index+1)+' of '+deck.length;
- $('task').textContent=['Complete the sentence','Fill in the position','Supply the noun with any article needed','Choose the noun’s gender'][mode];
- $('prompt').textContent=[q.start+' …',q.start+' ___ '+q.ending+'.',q.start+' '+q.phrase+' ___ .',q.noun][mode];
- $('base').textContent=mode===3?'':'Base noun · '+q.noun;
+ $('task').textContent=['Complete the sentence','Fill in the position','Supply the missing noun phrase','Choose the noun’s gender'][mode];
+ $('prompt').textContent=[q.start+' …',q.start+' ___ '+q.ending+suffix+'.',q.start+' '+q.phrase+' ___'+suffix+'.',q.noun][mode];
+ $('base').textContent=mode===3?'':['Base noun',q.noun,!q.suffix||mode===0?q.cue:''].filter(Boolean).join(' · ');
  input.placeholder=mode===0?'Type the rest or the full sentence…':'Type the missing words…';
  $('art').setAttribute('aria-label',q.start+' — '+q.english);
  input.value='';input.disabled=false;
@@ -88,7 +236,7 @@ function render(){
  $('submit').hidden=mode===3;$('submit').textContent='Check answer →';
  $('listen').hidden=!sounds[q.audio];$('hint').hidden=$('show').hidden=false;
  $('feedback').textContent=$('clue').textContent='';
- if(mode!==3)input.focus({preventScroll:true})
+ if(mode!==3 && !matchMedia('(pointer:coarse)').matches)input.focus({preventScroll:true})
 }
 function check(value,reveal=false){
  if(done)return;
